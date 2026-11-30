@@ -172,6 +172,32 @@ python scripts/render/archviz.py <design.json> --mode base --base line  --view e
 
 文字、指北针、比例尺、指标表一律后期叠 —— 模型画这些 90% 会错且不可编辑。
 
+## 5c. 一条命令跑完闭环（`ai_loop.py`）
+
+散件串起来是五步，写成一个脚本就是一条命令：
+
+```bash
+python scripts/render/ai_loop.py <design.json> --view eye --n 2 --out-dir out/render
+```
+
+内部顺序（也是它打印的 5 行日志）：
+
+| 步 | 动作 | 产物 |
+|---|---|---|
+| 1 | `render_base` 出几何底图 | `base-eye.png` |
+| 2 | `prompt.build` 写提示词（六段式） | 提示词进 `ai-loop.json` |
+| 3 | `POST /images/generations`（Ark），`image` 传底图 base64 | — |
+| 4 | 下载 → `qa.judge` 逐张判定 | `ai-01.png…`、`ai-loop.json` |
+| 5 | 有 FAIL 就按「质检结论 → 修法」表追加 ≤4 句，重试一次；拼候选版 | `ai-02-*.png`、`ai-candidates.png` |
+
+三条硬规则：
+
+1. **失败也是产物**。401/403/404（key 有效但模型没开通、没建 `ep-` 接入点）不抛栈，自动降级成 `ai-card.md`：底图路径 + 整段提示词 + 参数 + 即梦/建筑学长/ChatGPT 三个平台的点法 + 回填 `qa.py` 的命令。人在网页端出图，回来照样能进质检。
+2. **重试只加词，不改底图**。改底图等于换方案；改词只修「曝光/色偏/留白/绿化」这类可修项，最多一次，避免无限抽卡。
+3. **`--dry-run` 永远只出卡**。没有 key、不想花钱、或者要给同事派活时用它，产物同样是完整的。
+
+对应关系：`ai_loop.py`（闭环）→ `jimeng_api.py`（底层 HTTP）→ `prompt.py`（词）→ `qa.py`（判定）。任一层都能单独用。
+
 ## 6. 改图（img2img / 局部重绘）SOP
 
 1. **先出底图**：本地 `archviz.py` 或 SU 白模截图（正交、无透视、光照平）。

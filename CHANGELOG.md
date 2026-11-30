@@ -1,3 +1,14 @@
+## 0.7.1 — 2026-12-01
+
+**新增 `scripts/render/ai_loop.py`：AI 出图闭环。**
+
+- 一条命令跑完：底图 → 提示词 → 调模型（火山方舟 `/images/generations`）→ 下载 → 质检 →（有 FAIL）按结论追加 ≤4 句修法重试一次 → 候选拼版。
+- 失败即降级：401/403/404（key 有效但模型未开通、未建 `ep-` 接入点）自动改出 `ai-card.md` 操作卡（底图 + 提示词 + 参数 + 即梦/建筑学长/ChatGPT 点法 + 回填 `qa.py` 命令），退出码 2，不抛栈。
+- `--dry-run` 只出底图与操作卡，产物完整，适合派活或省钱。
+- 产物：`base-<view>.png`、`ai-01.png…`、`ai-loop.json`（每张的 qa 指标/判定/提示词/两轮 API 记录）、`ai-candidates.png`。
+- 文档：`references/ai-render.md` 新增 §5c「一条命令跑完闭环」；`SKILL.md` §4.5-B 换成 `ai_loop.py` 主命令并保留拆开用法；§0 路由表与 §2 第 5 步产物同步。
+- 验证：demo-campus 两种视角 dry-run 通过（底图 2048×1280、提示词 574/588 字）；接真实 key 时 404 正确降级为操作卡并 exit 2；`qa.py --sheet` 拼版通过。
+
 ## 0.7.0 — 2025-11-30
 
 ### 新增

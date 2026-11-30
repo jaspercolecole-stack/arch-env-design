@@ -3,7 +3,7 @@ name: arch-env-design
 description: 建筑设计与环境（景观）设计全流程。做建筑方案、场地总图、景观/环境设计时用它：先读地块再定方法（16 类地块卡 + 场地七读），再从 72 个手法基因合成自己的主张（集百家之长），再立 design.json 单一真相源，再真算指标（容积率/密度/绿地率/退线/消防），再出 DXF / glTF / SVG / PDF 图纸与汇报册；出效果图时既给「本地确定性表现图」（轴测/鸟瞰/彩平，PIL 直出、与 design.json 一致），也给「AI 生图提示词 + 底图 + 质检」链路（对标 ChatGPT／即梦／MJ／FLUX，风格库参考建筑学长）；接入 AutoCAD（accoreconsole 批处理）、SketchUp（Ruby）、3ds Max（MAXScript）与 DXF/glTF/OBJ 等中立格式；按中国 GB/CJJ 与国际 IFC/IBC/LEED 双体系校核；内置 28 个真实案例、30 位大师 / 60 件名作的审美校准库与六维评分表。
 whenToUse: 用户提出建筑方案设计、体量生成、总平面/场地设计、景观或环境设计、竖向与雨水组织、日照与消防校核、图纸出图（总平面/平面/剖面/分析图）、把模型或图纸导入 CAD/SketchUp/3ds Max、做设计汇报册或方案评审时；用户说「出效果图/渲染/表现图/鸟瞰/轴测/彩平」「用 AI 生图/ChatGPT/即梦/Midjourney 出图」「图不好看/不高级/没气质/排版乱/学学大师/参考建筑学长」，或问「这块地适合做什么/地块条件特殊/总图怎么起」，或说「集百家之长/融合多个大师/形成自己的方法」时也用它。
 metadata:
-  version: 0.7.0
+  version: 0.7.1
   truth_source: design.json
   out_dir: <project>/out
 ---
@@ -48,7 +48,7 @@ foreach ($c in $cands) { if (-not $c) { continue }; try { $v = & $c --version 2>
 | 「算容积率/密度/绿地率/退线/消防/日照」 | 真算，不许估 | `references/codes-cn.md` + `scripts/core/design_io.py` |
 | 「出总平面/平面/剖面/分析图」 | 先定比例与线宽层级，再落图元 | `references/drawing-standards.md` |
 | 「出效果图 / 渲染 / 表现图 / 鸟瞰 / 轴测 / 彩平」 | 先定视角与光，再选走本地确定性出图还是外部 AI；本地出图直接读 design.json | `references/art-direction.md` + `scripts/render/archviz.py` |
-| 「用 AI 生图 / ChatGPT / 即梦 / MJ 出图」「参考建筑学长」 | 先跑提示词构建，再配底图与参考强度，出图后必过质检 | `references/ai-render.md` + `scripts/render/prompt.py` + `scripts/render/qa.py` |
+| 「用 AI 生图 / ChatGPT / 即梦 / MJ 出图」「参考建筑学长」 | 一条命令跑闭环（底图→提示词→出图→质检→重试）；无 API 时出操作卡 | `references/ai-render.md` + `scripts/render/ai_loop.py`（+ `prompt.py` / `qa.py`） |
 | 「导 DXF 给 CAD」 | 先确认图层名与导出器一致 | `references/interoperability.md` |
 | 「在 SketchUp 里推敲体量」 | 走 glTF/OBJ 中性交换 | `references/interoperability.md` |
 | 「3ds Max 出效果图/动画」 | 走 glTF/OBJ + MAXScript 批处理 | `references/interoperability.md` |
@@ -88,7 +88,7 @@ foreach ($c in $cands) { if (-not $c) { continue }; try { $v = & $c --version 2>
 | 2 读地与合成 | 场地七读；判主导矛盾与地块类型（1 主 ≤1 辅）；写场地命题；按 `synthesis.md` 撒网→3 策略→1 主 2 辅，写合成卡 | C00 每条判断有证据、命题含代价与失效；C00b 合成卡完成（来源 ≤3、动作 ≤3、有主张与不做什么） | `site-reading.md`、`synthesis-card.md`、`out/site-metrics.json` |
 | 3 立数 | 写 `design.json`（project/site/masses/elements/materials/metrics） | schema 校验通过；体量/功能能验证 C00 命题与 C00b 主张 | `design.json` |
 | 4 校核 | 跑指标与规范检查，列出缺口 | 无 UNVERIFIED 才能进下一步 | `out/metrics.json`、检查输出 |
-| 5 成图 | 总平面 / 平面 / 剖面 / 分析图；需要表现图时再出轴测、彩平或 AI 生图 | 每张看过 PNG；三看通过；六维均分 ≥3.5；表现图另过 §4.5 三道门 | `out/*.svg` `out/*.pdf` `out/render/*.png` |
+| 5 成图 | 总平面 / 平面 / 剖面 / 分析图；需要表现图时再出轴测、彩平或 AI 生图 | 每张看过 PNG；三看通过；六维均分 ≥3.5；表现图另过 §4.5 三道门 | `out/*.svg` `out/*.pdf` `out/render/*.png` `out/render/ai-loop.json` |
 | 6 建模 | DXF + glTF 导出，可回软件继续做 | 能被 CAD/查看器打开 | `out/design.dxf` `out/model.glb` |
 | 7 交付 | 汇报册 + 设计说明书 + 缺口清单 | 12 页册子能讲完整故事；评分表与缺口清单附后 | `out/report.pdf`（可选） |
 
@@ -186,13 +186,24 @@ python scripts/render/archviz.py <design.json> --mode base --base line  --view e
 **B. 外部 AI 生图（要氛围时用）**
 
 ```bash
+# 一条命令跑完「底图 → 提示词 → 调模型 → 下载 → 质检 →（FAIL）改词重试一次」
+python scripts/render/ai_loop.py <design.json> --view eye --n 2 --out-dir <project>/out/render
+
+# 没有 API / 不想花钱：只出底图 + 操作卡（拿去即梦、建筑学长、ChatGPT 网页端出图）
+python scripts/render/ai_loop.py <design.json> --view aerial --dry-run
+
+# 也可以拆开用：只写词、只质检
 python scripts/render/prompt.py <design.json> --view aerial --style competition --mood dusk --model jimeng --out <project>/out/render/prompt-aerial.txt
 python scripts/render/qa.py <project>/out/render/cand-*.png --design <design.json> --sheet <project>/out/preview/candidates.png
 ```
 
+- `ai_loop.py` 会写 `ai-01.png…`、`ai-loop.json`（每张的 qa 指标与判定）、`ai-candidates.png`（挑图拼版）。
+- API 报 401/403/404（key 有效但模型未开通、没建 `ep-` 接入点）时**不会失败退出**，而是自动降级成 `ai-card.md` 操作卡，写明原因与三个平台的点法。
+- 用 `--model-id` 指定模型或接入点；`--dry-run` 永远只出操作卡。
+
 - `--model` 取 `gpt-image / jimeng / mj / flux / nano-banana / sd`；`--base` 取 `model / line / photo`（有白模选 model，只有线稿选 line）；`--ref` 传底图路径。
 - 输出五段：提示词 / 中文版 / English / 参数建议（含参考强度与材质锁定）/ 出图后逐条复检。
-- 出图后先跑 `qa.py` 出客观分与候选对比图，再按 `references/art-direction.md` §10 做三看与六维评分；**图面事实与 design.json 冲突的一律退回**（层数、栋数、水面、绿地）。
+- 出图后先跑 `qa.py`（或直接用 `ai_loop.py` 的内置质检）出客观分与候选对比图，再按 `references/art-direction.md` §10 做三看与六维评分；**图面事实与 design.json 冲突的一律退回**（层数、栋数、水面、绿地）。
 - 文字、指北针、比例尺、标注一律后期叠，不要让模型画。
 
 **三道门**（表现图专用，缺一不算完成）：① 本地轴测与彩平必须存在且看过；② AI 图必须过 `qa.py` 且无 FAIL；③ 同一次汇报的时间点统一（全是黄昏或全是白天，不混）。**要「照片级」时另加一道：必须先出 `--mode base` 白模/线稿底图再喂模型，纯文字直出不算通过。**
