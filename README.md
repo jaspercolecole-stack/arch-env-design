@@ -16,7 +16,14 @@ design.json  ──┬─→  metrics.json（容积率/密度/绿地率/高度/�
                └─→  case-find（28 案例 / 112 受控手法标签）
 ```
 
-![总平面图](docs/preview/siteplan.png)
+| 轴测表现（本地渲染） | 彩色总平（本地渲染） |
+|---|---|
+| ![轴测](docs/preview/axo.jpg) | ![彩平](docs/preview/plan-color.jpg) |
+| **A1 展板（12 栏版式引擎）** | **1:20 节点详图** |
+| ![展板](docs/preview/board.png) | ![节点](docs/preview/detail.png) |
+| **喂 AI 的白模底图（透视机位）** | **A1 技术图（总平面）** |
+| ![白模](docs/preview/base-eye.jpg) | ![总平](docs/preview/siteplan.png) |
+
 
 ## 为什么是它
 
@@ -130,7 +137,7 @@ verify_skill.py          18 项自检器（不属于技能本体，用来验收�
 | 图纸 | 三张 A1，637 / 634 / 736 个图元；PDF 1,691,349 / 1,643,527 / 1,535,609 B；PNG 273,766 / 232,206 / 256,336 B |
 | DXF | 14,613 B，纯 ASCII，`$ACADVER AC1009`，8 图层齐全 |
 | GLB | 10,188 B，5 mesh / 24 node / 9 material / 50 三角形；文件内无绝对路径，换目录重导 SHA256 一致 |
-| 规范 | 深化阶段 PASS 22 · FAIL 0 · UNVERIFIED 1（`DET-NODE-01`：本技能不出 1:20 节点详图，属诚实缺口） |
+| 规范 | 深化阶段 PASS 22 · FAIL 0 · UNVERIFIED 1（`DET-NODE-01`：1:20 节点已由 `detail.py` 提供四类示意节点，仍需按项目做法复核） |
 | 案例检索 | 10 条自然语言查询全部非空（滨水修复→碧山宏茂桥；旧厂房改造→PSA） |
 | 泛化 | 第二个工程：L 形用地 78×96 m 带 30×42 m 凹口、3 栋体量，同套脚本闭环跑通（用地 5,868 m² 与手算一致） |
 
