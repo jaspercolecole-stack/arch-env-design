@@ -104,6 +104,8 @@ python scripts/check/checklist.py --list-rules                      # 规则总�
 - 指标怎么算：`scripts/core/design_io.py`（唯一算指标的入口，不要另写一套）
 - 规范条文依据：`references/codes-cn.md`（中国）、`references/codes-intl.md`（国际）
 - 图面是否合规：`references/drawing-standards.md`
+- 地块判读、类型与场地命题：`references/site-methods.md`；工具 `scripts/site/site_metrics.py`
+- 多来源合成、主张与“不做什么”：`references/synthesis.md`；模板 `assets/synthesis-card-template.md`
 - 审美判据的理论背景：`references/aesthetics.md`
 - 流程节点与交付物：`references/workflow.md`
 
@@ -112,7 +114,9 @@ python scripts/check/checklist.py --list-rules                      # 规则总�
 本清单检查的是**可计算、可列举**的部分：指标、字段齐备性、几何关系、模数整除、材料占比。它不检查：
 
 - 方案是否成立（功能组织、流线、空间质量）
-- 形态是否好看（那是 `references/aesthetics.md` 的评审表，判据是人的判断）
+- 地块类型是否判对、场地命题是否成立（`references/site-methods.md` 七读 + C00；`site_metrics.py` 只给证据，不给结论）
+- 多来源合成是否真正收束（`synthesis.md`：来源 ≤3、动作 ≤3、1 主 +2 辅、借来的动作是否变形、遮名测试是否过；脚本不检查）
+- 形态是否好看（`references/aesthetics.md` §9 六维评分 + 三看；工具 `scripts/check/visual_critique.py`）
 - 规范条文是否适用（只到"名称 + 指标 + 限值"层，条文号的适用性由注册建筑师确认）
 
 所以：全部 PASS 不等于方案对。自检表的作用是**把低级错误挡在汇报之前**，不是替你背书。

@@ -2,6 +2,8 @@
 
 一个可**自动执行**的建筑 / 环境（景观）设计技能：给一块用地和一份功能需求，它把设计意图写成机器可算的 `design.json`，真算指标，出 A1 图纸，导 CAD / glTF，按 GB·CJJ 与 IBC·LEED 双体系校核，并从 28 个真实案例里按手法检索先例。
 
+出图这一层继续往下：**轴测 / 鸟瞰 / 彩平 / 立面 / 剖面**本地确定性渲染，**A1 展板**自动排版（默认版 + 竞赛版），**1:20 节点详图**自动分层、填充、引线、尺寸，以及给 ChatGPT / 即梦 / MJ / FLUX 用的**提示词 + 底图 + 质检**链路。
+
 设计判断仍归你——选址、功能配比、形式取向；它负责把判断变成**可算、可查、可交付**的东西。
 
 ```
@@ -23,6 +25,9 @@ design.json  ──┬─→  metrics.json（容积率/密度/绿地率/高度/�
 | 图纸和指标各说各话 | 全部产物同源于一个 JSON，改数即改全部 |
 | 依赖一堆外部转换器 | **零外部程序**：DXF 手写 ASCII、PDF 手写结构（文字走字体轮廓）、glTF 手写，只要 Python + numpy/Pillow/lxml |
 | 编造规范条号 | 只写「规范名 + 指标名 + 限值」，不确定标 `[待核]`，缺口一律 `UNVERIFIED` |
+| 效果图靠截图拼 | 本地按 `design.json` 直接渲染轴测/鸟瞰/彩平/立面/剖面；要照片级则出白模底图喂外部模型，出图后跑 `qa.py` 质检 |
+| 展板靠手摆 | `board.py` 12 栏版式引擎：主图、总平、立面、四张图解、指标、说明自动落位，附版式自检 |
+| 节点详图不会画 | `detail.py` 1:20 节点：剖断填充 + 材料分层 + 引线条文 + 尺寸链，A3 图框自动排 |
 
 ## 快速开始
 
@@ -45,6 +50,22 @@ design.json  ──┬─→  metrics.json（容积率/密度/绿地率/高度/�
 
 # 5 检索先例（自然语言也行）
 <python> scripts/cases/find.py --problem 滨水修复 --limit 5
+
+# 6 表现图（轴测 / 彩平 / 立面 / 剖面 / 白模底图）
+<python> scripts/render/archviz.py examples/demo-campus/design.json --mode axo  --out out/render/axo.png
+<python> scripts/render/archviz.py examples/demo-campus/design.json --mode plan --out out/render/plan.png
+<python> scripts/render/archviz.py examples/demo-campus/design.json --mode base --base white --view eye --out out/render/base.png
+
+# 7 A1 展板（默认版 / 竞赛版）
+<python> scripts/render/board.py examples/demo-campus/design.json --size A1L --dpi 150 --out out/board.png
+<python> scripts/render/board.py examples/demo-campus/design.json --template comp --out out/board-comp.png
+
+# 8 节点详图（1:20，四个内置节点）
+<python> scripts/render/detail.py --node eave,pool,curtain,steps --sheet A3L --dpi 200 --out out/detail.png
+
+# 9 AI 生图：提示词 → 外部模型 → 质检
+<python> scripts/render/prompt.py examples/demo-campus/design.json --view aerial --model jimeng
+<python> scripts/render/qa.py out/render/*.png --design examples/demo-campus/design.json
 ```
 
 `<python>` 是占位符：**先探测出一个真能跑的解释器**，再逐条替换。
@@ -80,14 +101,19 @@ cd arch-env-design
 
 ```
 SKILL.md                 唯一入口，只做路由（按需求跳到对应 reference）
-references/              9 份方法文档：workflow · cases · aesthetics · codes-cn · codes-intl
+references/              19 份方法文档：workflow · cases · aesthetics · codes-cn · codes-intl
                          drawing-standards · checklist · interoperability · report-deck
+                         graphic-design · site-methods · synthesis · masters
+                         ai-render · art-direction · board · details
 scripts/core/            design_io · schema_lint · draw2d · svg_draw · to_pdf
                          pdf_backend · png_backend · svg_backend · dxf_export · gltf_export
 scripts/check/           checklist.py（三阶段规范校核）
 scripts/cases/           find.py（案例检索）
 scripts/interop/         run_ext.py（外部程序调用：编码探测、退出码透传、超时杀树）
+scripts/render/          archviz（轴测/彩平/立面/剖面/白模底图）· board（A1 展板）
+                         detail（1:20 节点）· prompt（提示词）· qa（出图质检）
 assets/                  case-library.json（28 案例 / 112 标签）· palette.json（色板）
+                         prompt-library.json（6 模型 / 6 视角 / 10 风格 / 10 光线）
 examples/demo-campus/    design.json + expected/（三张 SVG、DXF、GLB）
 verify_skill.py          18 项自检器（不属于技能本体，用来验收交付）
 ```
@@ -118,13 +144,15 @@ verify_skill.py          18 项自检器（不属于技能本体，用来验收�
 
 ## 已知限制（诚实清单）
 
-1. **不出节点详图**：图纸集到 1:100 / 1:200，1:20 放大节点不在能力内（`DET-NODE-01` 恒为 UNVERIFIED）。
+1. **节点详图只到方案深度**：`detail.py` 出 1:20 四类节点（檐口 / 水池 / 幕墙收口 / 台阶），有分层、填充、引线、尺寸；但没有 1:5 / 1:10 极端收口库，也不含厂家型号与结构计算，交付时必须标「示意节点，须按项目做法复核」。
 2. **绿地率按面积相减**（用地 − 建筑基底），不认 `design.json` 里声明的绿地多边形。
 3. **规范校核到「指标 + 限值 + 名」级别**，不逐字判定条文；条号不确定标 `[待核]`，绝不编造。
 4. **结构校验不是完整 JSON Schema validator**：`oneOf / patternProperties / minProperties` 未实现，以 warning 明示而不静默通过。
 5. **无 `.dwg` / `.skp` 读写**：DWG 与 SKP 是封闭格式，一律以 DXF R12 / GLB 作交换层；需要原生格式时在软件里另存。
 6. **SketchUp 不支持无头批处理**（Ruby API 依附 `Sketchup.active_model`）；3ds Max 走 `3dsmaxbatch.exe -mxs`。
 7. 剖面窗按「每开间居中」等分排布，与逐洞口 x 中心不一一对应。
+8. **表现图是"建筑插画"不是照片**：本地渲染器产出与 `design.json` 一致的确定性图；照片级必须外部 AI 生图（技能给提示词、底图、质检，不给模型）。
+9. **展板主图仍是本地轴测**：竞赛版式里的照片级主图需外部生成后替换 `out/render/board-hero.png`。
 
 ## 软件接入
 

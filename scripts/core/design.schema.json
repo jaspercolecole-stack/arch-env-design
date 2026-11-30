@@ -159,6 +159,77 @@
         },
         "datum_note": {
           "type": "string"
+        },
+        "context": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "地块判读上下文（site-methods.md 七读的结构化摘要）。可选；不写也能出图，但写了才能被 site_metrics.py 与评审复核。",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "site-methods.md 的类型 ID，如 infill/corner/waterfront；主类型在前，辅助类型在后。"
+            },
+            "adjacent": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "周边界面/用地，如 城市主干道、既有住宅、河道。"
+            },
+            "relief_m": {
+              "type": "number",
+              "description": "场地高差 m（最高点-最低点）。与 contours 冲突时以此为准。"
+            },
+            "slope_pct": {
+              "type": "number",
+              "description": "场地平均/控制坡度 %。不填则由 relief/sqrt(area) 粗估。"
+            },
+            "water": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "临水/水系信息：type/distance_m/flood_level_m/blue_line_m 等。"
+            },
+            "heritage": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "文保/历史建筑/古树等保留对象。"
+            },
+            "climate": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "气候：prevailing_wind/solar_access/rainfall 等。"
+            },
+            "noise": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "噪声源。"
+            },
+            "soil": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "土壤/污染：type/contamination 等。"
+            },
+            "access": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "可达性：metro_m/bus_stops/parking 等。"
+            },
+            "tenure": {
+              "type": "string",
+              "description": "权属/用地性质。"
+            },
+            "notes": {
+              "type": "string",
+              "description": "其他无法结构化的判读结论。"
+            }
+          }
         }
       }
     },

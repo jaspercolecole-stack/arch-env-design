@@ -1,0 +1,295 @@
+{
+  "version": "0.5.0",
+  "updated": "2026-11-28",
+  "note": "提示词零件库。prompt.py 读取本文件拼装提示词；改风格/口味优先改这里，不动代码。",
+
+  "models": {
+    "gpt-image": {
+      "label": "ChatGPT / GPT-Image 2.5",
+      "lang": "en",
+      "negative_prompt": true,
+      "image_edit": true,
+      "aspect_ratio": "写进句子（网页版只有方/横/纵三档，16:9 遵循差）",
+      "max_ref_images": 10,
+      "tips": [
+        "结构：场景 → 主体 → 关键细节 → 约束；开头一句写明用途（architectural visualization）",
+        "编辑句固定 change only X + keep everything else the same，每轮重贴保留清单防漂移",
+        "写物理不写情绪：west-facing facade, late afternoon low sun, long shadows",
+        "不要写 8K / ultra-detailed / masterpiece，会带来塑料感"
+      ]
+    },
+    "jimeng": {
+      "label": "即梦 Seedream 4.x/5",
+      "lang": "zh",
+      "negative_prompt": false,
+      "image_edit": true,
+      "aspect_ratio": "--ratio 或网页端选比例；常用 3:4 / 4:3 / 16:9",
+      "max_ref_images": 10,
+      "reference_strength": "结构保真 70–90；只要风格 45–65",
+      "tips": [
+        "中文自然语言长句，一句一事，顺序即权重（越靠前越重要）",
+        "没有负面词输入框：把禁止项写成句子「画面中不出现文字、水印、人物」",
+        "MJ 的 --no / :: / (词:1.2) 在即梦不生效，别搬",
+        "低于 2K 人脸与文字必崩；出图请 ≥2048"
+      ]
+    },
+    "mj": {
+      "label": "Midjourney v7/v8",
+      "lang": "en",
+      "negative_prompt": true,
+      "image_edit": true,
+      "aspect_ratio": "--ar 16:9",
+      "max_ref_images": 4,
+      "tips": [
+        "参数：--ar / --sref 风格参考 / --oref 物体参考 / --ow 1–1000（默认 100，建议 <400）/ --stylize / --no",
+        "写实建筑建议 --stylize 50–150；过高会自作主张改体量",
+        "V8 起 Edit Model 最多 4 张参考图"
+      ]
+    },
+    "flux": {
+      "label": "FLUX.1 / FLUX Pro",
+      "lang": "en",
+      "negative_prompt": false,
+      "image_edit": true,
+      "aspect_ratio": "选 15 档比例里的接近值",
+      "max_ref_images": 4,
+      "tips": [
+        "结构化 caption：媒介 → 主体 → 场景 → 光 → 构图 → 画质",
+        "官方无负面词，把「不要 X」改写成「要有 Y」",
+        "对长句权重不敏感，短句堆叠更稳"
+      ]
+    },
+    "nano-banana": {
+      "label": "Gemini / Nano Banana Pro",
+      "lang": "en",
+      "negative_prompt": true,
+      "image_edit": true,
+      "aspect_ratio": "1:1 / 3:4 / 4:3 / 16:9 / 21:9",
+      "max_ref_images": 14,
+      "tips": [
+        "五段式：Subject / Composition / Action / Location / Style",
+        "文字与版式能力最强——总平标注、分析图、汇报板首选",
+        "支持 1K/2K/4K，多图参考最多 14 张"
+      ]
+    },
+    "sd": {
+      "label": "Stable Diffusion + ControlNet",
+      "lang": "en",
+      "negative_prompt": true,
+      "image_edit": true,
+      "aspect_ratio": "按画布像素定，不做裁切",
+      "max_ref_images": 4,
+      "tips": [
+        "唯一有真负面词与 CFG 的路线；建筑首选 MLSD（直线约束）再叠 Depth",
+        "CFG 5–7；重绘幅度 0.35–0.55 保结构",
+        "适合批量、可复现、可本地跑；不适合一次到位的方案表现"
+      ]
+    }
+  },
+
+  "views": {
+    "aerial": {
+      "zh": "鸟瞰视角，四分之三俯视（约 35–45 度），可见完整建筑体量与场地关系",
+      "en": "aerial three-quarter view at 40 degrees, entire building massing and site visible",
+      "camera_en": "aerial drone view, 24mm equivalent, tilted 40 degrees down",
+      "notes": "鸟瞰最容易被 AI 拉成「假城市」，务必给足人物与树的比例参照"
+    },
+    "eye": {
+      "zh": "人视视角，视平线 1600mm，两点透视，竖线保持垂直",
+      "en": "eye-level view, 1.6m eye height, two-point perspective, verticals stay vertical",
+      "camera_en": "35mm tilt-shift, eye level, two-point perspective, verticals remain vertical",
+      "notes": "改图时先把正立面定死，再拿它当参考出其他立面"
+    },
+    "axo": {
+      "zh": "轴测视角，正交投影，45 度俯角，无透视收缩",
+      "en": "axonometric view, orthographic projection, 45-degree tilt, no perspective convergence",
+      "camera_en": "isometric axonometric, orthographic, no vanishing point",
+      "notes": "生成模型对 orthographic 不敏感，必须强调两遍；否则会出成带透视的鸟瞰"
+    },
+    "plan": {
+      "zh": "正俯视总平面，正交投影，极淡接触阴影，无强烈投影",
+      "en": "top-down master plan, orthographic, very light contact shadows, no long cast shadows",
+      "camera_en": "straight-down orthographic plan view",
+      "notes": "彩平关键：orthographic + 无强投影 + 留白；比例尺与指北针后期叠，别让模型画"
+    },
+    "section": {
+      "zh": "建筑剖透视，可见楼板、层高与室内外关系",
+      "en": "sectional perspective showing floor slabs, storey heights, interior-exterior relation",
+      "camera_en": "cut-away sectional perspective, orthographic-leaning",
+      "notes": "剖切位置与层高必须在提示词里写死，否则 AI 会自己编层数"
+    },
+    "interior": {
+      "zh": "室内视角，可见家具与采光面，层高与开窗关系真实",
+      "en": "interior view with furniture, real ceiling height and window relation",
+      "camera_en": "24mm interior shot, one-point perspective, eye level 1.5m",
+      "notes": "室内最吃「材质 + 光源」，先写清主光从哪扇窗进来"
+    }
+  },
+
+  "moods": {
+    "dawn": {
+      "zh": "清晨薄雾，低角度冷调阳光，长影，空气通透",
+      "en": "early morning haze, low cool sun, long shadows, crisp air",
+      "sky": "pale blue to warm cream",
+      "sun_alt": 12
+    },
+    "morning": {
+      "zh": "上午侧光，清晰硬边阴影，天空干净",
+      "en": "mid-morning side light, crisp defined shadows, clean sky",
+      "sky": "clear blue",
+      "sun_alt": 35
+    },
+    "noon": {
+      "zh": "正午顶光，短影，明暗对比强",
+      "en": "midday overhead sun, short shadows, strong contrast",
+      "sky": "bright blue",
+      "sun_alt": 65
+    },
+    "afternoon": {
+      "zh": "午后斜阳，暖调，长影横过铺装",
+      "en": "late afternoon low sun, warm tone, long shadows across paving",
+      "sky": "warm blue with golden haze",
+      "sun_alt": 25
+    },
+    "dusk": {
+      "zh": "日落黄金时刻，暖橙侧逆光，室内开始亮灯，天空渐变",
+      "en": "golden hour, warm orange side-back light, interior lights starting, gradient sky",
+      "sky": "orange to violet",
+      "sun_alt": 8
+    },
+    "blue-hour": {
+      "zh": "蓝调时刻，天空深蓝，室内 2700K 暖光外溢",
+      "en": "blue hour, deep blue sky, 2700K interior glow spilling out",
+      "sky": "deep blue",
+      "sun_alt": 2
+    },
+    "overcast": {
+      "zh": "阴天漫射光，无硬影，材质本色准确，适合看构造",
+      "en": "overcast diffuse light, no hard shadows, accurate material color, good for construction reading",
+      "sky": "flat grey-white",
+      "sun_alt": 50
+    },
+    "night": {
+      "zh": "夜景，建筑内部暖光为主光源，环境压暗，少量路灯",
+      "en": "night scene, warm interior light as key, dark surroundings, sparse street lights",
+      "sky": "dark navy",
+      "sun_alt": -10
+    },
+    "rain": {
+      "zh": "雨后，地面湿润反光，天空铅灰，空气通透",
+      "en": "after rain, wet reflective paving, lead-grey sky, clear air",
+      "sky": "grey",
+      "sun_alt": 30
+    },
+    "snow": {
+      "zh": "薄雪覆盖屋面与绿地，冷调，天空灰白",
+      "en": "light snow on roofs and lawns, cool tone, pale grey sky",
+      "sky": "pale grey",
+      "sun_alt": 25
+    }
+  },
+
+  "styles": {
+    "realistic": {
+      "label": "写实·专业渲染",
+      "use": "方案汇报、甲方过稿",
+      "zh": "照片级建筑效果图，材质真实，构造细节清楚，色彩克制自然",
+      "en": "photorealistic architectural rendering, physically plausible materials, accurate construction details, restrained natural color",
+      "grade_en": "shot on 35mm film, fine grain, natural color balance, no HDR, no cinematic grade",
+      "archref": "写实"
+    },
+    "competition": {
+      "label": "竞赛·低饱和展板",
+      "use": "竞赛展板、概念叙事",
+      "zh": "低饱和竞赛展板风格，克制的灰绿与米色，干净的阴影，画面留白多",
+      "en": "competition board style, desaturated palette of grey-green and cream, clean shadows, generous negative space",
+      "grade_en": "muted editorial grade, soft contrast, no vignette",
+      "archref": "竞赛"
+    },
+    "collage": {
+      "label": "拼贴·混合媒介",
+      "use": "概念阶段、体块推演",
+      "zh": "建筑拼贴，剪纸质感与照片材质混合，边缘干净，构图平面化",
+      "en": "architectural collage, cut-paper texture mixed with photographic material, crisp edges, flattened composition",
+      "grade_en": "flat print-like color, visible paper grain",
+      "archref": "拼贴"
+    },
+    "watercolor": {
+      "label": "水彩·手绘感",
+      "use": "前期分析、概念表达",
+      "zh": "建筑水彩表现，透明水色层层叠加，纸纹可见，笔触放松",
+      "en": "architectural watercolor, transparent layered washes, visible paper grain, loose brushwork",
+      "grade_en": "soft paper texture, no digital gloss",
+      "archref": "水彩"
+    },
+    "ink": {
+      "label": "线稿·墨线",
+      "use": "分析图、构造表达",
+      "zh": "建筑墨线图，粗细变化的线条，少量淡彩，大量留白",
+      "en": "architectural ink line drawing, varied line weights, sparse light washes, lots of white space",
+      "grade_en": "clean white paper, no gradients",
+      "archref": "线稿"
+    },
+    "model": {
+      "label": "手工模型·卡纸",
+      "use": "体块推导、剖轴测",
+      "zh": "卡纸手工模型照片，纸板厚度可见，接缝与胶痕真实，摄影棚顶光",
+      "en": "cardboard architectural model photograph, visible board thickness, real seams and glue marks, studio top light",
+      "grade_en": "shallow depth of field, neutral studio background",
+      "archref": "手工模型"
+    },
+    "axo-model": {
+      "label": "轴测模型·体块",
+      "use": "体块分析、剖轴测",
+      "zh": "单色体块轴测模型，正交投影，浅灰白色体量，极淡接触阴影",
+      "en": "monochrome massing axonometric model, orthographic, pale grey-white volumes, very light contact shadows",
+      "grade_en": "flat neutral light, no texture noise",
+      "archref": "轴测模型"
+    },
+    "dark-gold": {
+      "label": "黑金·暗调",
+      "use": "夜景、室内氛围、招商",
+      "zh": "暗调黑金风格，深色背景，暖金灯光勾边，高对比低饱和",
+      "en": "dark moody black-and-gold style, deep background, warm gold rim light, high contrast low saturation",
+      "grade_en": "deep blacks, controlled highlights, no neon",
+      "archref": "黑金暗调"
+    },
+    "cream": {
+      "label": "奶油·侘寂",
+      "use": "室内、住宅、民宿",
+      "zh": "奶油色侘寂风，米白与浅木色，柔和漫射光，材质粗粝自然",
+      "en": "cream wabi-sabi palette, off-white and pale wood, soft diffuse light, raw natural textures",
+      "grade_en": "low contrast, warm white balance",
+      "archref": "奶油风 / 侘寂"
+    },
+    "commercial": {
+      "label": "商业渲染·地产",
+      "use": "地产宣传、招商物料",
+      "zh": "商业地产渲染风，画面明亮通透，天空湛蓝，水面与玻璃反射干净",
+      "en": "commercial real-estate render, bright and airy, saturated blue sky, clean reflections on glass and water",
+      "grade_en": "bright clean grade, gentle bloom",
+      "archref": "商业渲染风"
+    }
+  },
+
+  "negatives": {
+    "zh": "画面中不出现文字、水印、logo、签名；不出现畸变透视、歪斜竖线、重复贴图、塑料质感、过度 HDR、过饱和、鱼眼、多余楼层、错误窗洞数量、漂浮的树木与人物、杂乱电线",
+    "en": "no text, no watermark, no logo, no signature; no distorted perspective, no leaning verticals, no repeating tile pattern, no plastic materials, no HDR look, no oversaturation, no fisheye, no extra floors, no wrong window count, no floating trees or people, no tangled wires",
+    "mj": "--no text, watermark, logo, distorted perspective, extra floors, oversaturation, HDR, fisheye",
+    "sd": "text, watermark, logo, blurry, distorted perspective, extra floors, oversaturated, HDR, fisheye, deformed people"
+  },
+
+  "edit_prefix": {
+    "zh": "把这张三维视图转成照片级建筑效果图。严格约束：保持完全相同的相机角度、构图、几何体量、比例与窗洞位置；不增加、删除或移动任何建筑构件。只改变材质、光线与环境。",
+    "en": "Transform this 3D architectural view into a photorealistic render. STRICT CONSTRAINT: keep the exact same camera angle, framing, geometry, proportions, and window and door placement as the original image. Do not add, remove, or move any architectural element. Change only materials, lighting and environment."
+  },
+
+  "archref_params": {
+    "note": "建筑学长的「七个参数」是它真正好用的部分，本地照抄成命令行参数",
+    "base_image": ["建筑精细模型（含门窗）", "建筑模型体块（无细节）", "室内精细模型", "景观模型", "线稿（立面/平面/总平/结构/刻面/轴测）", "城市鸟瞰"],
+    "outline": ["linear", "invert", "depth", "softedge", "mlsd", "canny"],
+    "fidelity": {"precision_render": "0.6–0.8", "aerial": "拉满", "polish": "最低"},
+    "material_lock": ["low", "medium", "high"],
+    "sizes": ["1K", "1.5K", "2K", "4K"]
+  }
+}
